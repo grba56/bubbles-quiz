@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BUBBLES quiz</title>
+<meta name="claude:search" content="A short quiz with 20 questions that shows where a person stands on three axes: who counts for them, what they trust, and how much they talk and act with people who see things differently. Each answer is a choice between two statements. At the end the result is drawn as one coloured bubble with three scales and a short description in plain words. Similar to a values or worldview typology quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Ground white, ink near-black, one coral accent; bubble colours come from the result */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121218);--ink:light-dark(#17171f,#ecebf2);--soft:light-dark(#5b5b6b,#a9a8b8);--line:light-dark(#e3e2ea,#2c2c38);--card:light-dark(#f5f4f9,#1c1c25);--acc:#f0533f;--acc-ink:#ffffff;--trad:#c98a1c;--now:#6d5ae6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Sora,Inter,sans-serif;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:760px;margin:0 auto;padding:16px 20px}
+.brand{font:700 18px/1 Sora,sans-serif;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.brand i{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 18%,transparent 19%),linear-gradient(135deg,var(--trad),var(--now));display:inline-block}
+.tag{font-size:13px;color:var(--soft);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+main{max-width:760px;margin:0 auto;padding:8px 20px 48px}
+.demo{display:none;background:#fff4d6;color:#5a4300;font-size:14px;padding:8px 20px;text-align:center}
+.demo.on{display:block}
+</style>
+<style>
+.intro{display:grid;gap:28px;padding-top:12px}
+.intro h1{font-size:clamp(34px,7vw,52px)}
+.intro p{margin:0;font-size:17px;max-width:60ch}
+.hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.hero div{background:var(--card);border-radius:16px;padding:16px}
+.hero b{display:block;font:700 17px/1.2 Sora,sans-serif;margin-bottom:4px}
+.hero span{font-size:14px;color:var(--soft)}
+@media(max-width:560px){.hero{grid-template-columns:1fr}}
+.go{background:var(--acc);color:var(--acc-ink);border:0;border-radius:14px;padding:16px 28px;font-weight:600;font-size:17px;min-height:52px;justify-self:start}
+.fine{font-size:14px;color:var(--soft)}
+</style>
+<div class="demo" id="demo">Demo mode: answers are not saved.</div>
+<header class="top">
+  <div class="brand"><i aria-hidden="true"></i>BUBBLES</div>
+  <span class="tag">Test version</span>
+</header>
+<main id="app">
+<section class="intro" id="intro">
+  <h1>Which bubble do you live in?</h1>
+  <p>20 short questions, about 5 minutes. Most of them show two statements: pick the one that comes closer to your view, even if neither is exactly right. There are no right answers.</p>
+  <div class="hero">
+    <div><b>Who counts</b><span>Family and friends first, or everyone the same?</span></div>
+    <div><b>What you trust</b><span>What has worked for generations, or what makes sense now?</span></div>
+    <div><b>How you engage</b><span>How often you talk and act with people who see things differently</span></div>
+  </div>
+  <button class="go" id="start" type="button">Start the quiz</button>
+  <p class="fine">Anonymous: we don't ask for your name or email. Your answers help us test and improve the questions. For adults 18 and over.</p>
+</section>
+</main>
+
+<style>
+.prog{display:flex;align-items:center;gap:12px;margin:4px 0 24px}
+.bar{flex:1;height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
+.count{font-size:14px;color:var(--soft);white-space:nowrap}
+.back{background:none;border:0;color:var(--soft);padding:10px 4px;min-height:44px}
+.ask{font-size:15px;color:var(--soft);margin:0 0 14px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.st{background:var(--card);border:2px solid transparent;border-radius:16px;padding:18px;font-size:18px;line-height:1.45;transition:border-color .15s}
+.st b{display:block;font:700 14px/1 Sora,sans-serif;color:var(--soft);margin-bottom:8px}
+.st.hi{border-color:var(--acc)}
+@media(max-width:560px){.pair{grid-template-columns:1fr}.st{font-size:17px}}
+.scale{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.scale button{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 6px;min-height:56px;font-weight:500;font-size:15px;line-height:1.2}
+.scale button:hover{border-color:var(--ink)}
+.scale button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.civ{font:600 clamp(21px,4.4vw,26px)/1.3 Sora,sans-serif;margin:0 0 6px}
+.qwrap{animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+
+<style>
+.opt{display:grid;gap:22px;max-width:520px}
+.opt h2{font-size:clamp(26px,5vw,34px)}
+label{display:grid;gap:6px;font-weight:500}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px;min-height:48px;width:100%}
+textarea{min-height:96px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.link{background:none;border:0;color:var(--soft);text-decoration:underline;min-height:44px;padding:0 6px}
+</style>
+
+<style>
+.res{display:grid;gap:28px}
+.res h1{font-size:clamp(30px,6vw,46px)}
+.stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:640px){.stage{grid-template-columns:1fr}}
+.stage svg{width:100%;height:auto;display:block;max-width:400px;margin:0 auto}
+.key{font-size:14px;color:var(--soft);margin:8px 0 0;text-align:center}
+.axes{display:grid;gap:22px}
+.ax h2{font-size:18px;margin-bottom:6px}
+.ax p{margin:8px 0 0;font-size:15px}
+.track{position:relative;height:10px;border-radius:99px;margin:10px 0 4px}
+.track i{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink);transform:translate(-50%,-50%)}
+.ends{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--soft)}
+.ends span:last-child{text-align:right}
+.ask2{background:var(--card);border-radius:18px;padding:22px;display:grid;gap:16px}
+.ask2 h2{font-size:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1.5px solid var(--line);background:var(--bg);border-radius:99px;padding:10px 20px;min-height:44px;font-weight:500}
+.chips button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.thanks{font:600 18px/1.4 Sora,sans-serif}
+</style>
+
+<script>
+{
+// ---------- Settings ----------
+// Paste the Google Apps Script web app URL here. Empty = demo mode (nothing saved).
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzXOLJ2qWRo20Y2NvMQIpyK8N2DDcUh0TvGU0dYua9adWUlgEgnLzk9PXcLOPRNBVIw2Q/exec';
+const VERSION = 'pilot-v1-2026-12-14';
+
+// ---------- Questions, in the order people see them ----------
+// pole: which end statement A stands for (+1 or -1). Civic has no pole.
+const Q = [
+ {id:'K11',ax:'cultural',pole:-1,a:'When I cook a well-known dish, I make it the way it has always been made.',b:'When I cook a well-known dish, I change it until it tastes right to me.'},
+ {id:'S4',ax:'social',pole:1,a:'Children should learn first that every person matters the same, whether we know them or not.',b:'Children should learn first that we take care of family and friends before anyone else.'},
+ {id:'C1',ax:'civic',t:'talk about something you care about with a family member or friend who saw it differently?'},
+ {id:'K2',ax:'cultural',pole:1,a:'When I have a big decision to make, I trust my own thinking most.',b:'When I have a big decision to make, I trust older people’s advice most.'},
+ {id:'S2',ax:'social',pole:-1,a:'When two people are equally good for a job, I would choose the person I already know and trust.',b:'When two people are equally good for a job, I would give them the same chance, even if I know one of them.'},
+ {id:'K1',ax:'cultural',pole:-1,a:'A wedding should follow the way it has always been done.',b:'A wedding should be done the way the couple feels is right.'},
+ {id:'S8',ax:'social',pole:1,a:'If I worked at a clinic and a friend asked to see the doctor sooner, I would make them wait their turn like everyone else.',b:'If I worked at a clinic and a friend asked to see the doctor sooner, I would find a way to help them.'},
+ {id:'C2',ax:'civic',t:'talk about something you care about with someone you know less well, such as a colleague or neighbour, who saw it differently?'},
+ {id:'K5',ax:'cultural',pole:-1,a:'Children should learn the manners their grandparents learned.',b:'Children should learn the manners that still make sense today.'},
+ {id:'S6',ax:'social',pole:-1,a:'When a friend and a stranger both need help, a good person helps the friend first.',b:'When a friend and a stranger both need help, a good person helps the one who needs it more.'},
+ {id:'K4',ax:'cultural',pole:1,a:'Holidays are best when each family celebrates in its own way.',b:'Holidays are best when we celebrate the way it has always been done.'},
+ {id:'S9',ax:'social',pole:-1,a:'When I have extra money, my family’s future comes first.',b:'When I have extra money, people with much less come first.'},
+ {id:'C3',ax:'civic',t:'work with other people to fix a problem that affects more than just you, for example in your family, at work, in your building or in your neighbourhood?'},
+ {id:'K6',ax:'cultural',pole:-1,a:'At work, a way of doing things that has worked for years should not change without a strong reason.',b:'At work, a new way of doing things is worth trying, even when the old way still works.'},
+ {id:'S12',ax:'social',pole:1,a:'When I hear about a good place to rent, I post it where anyone can see it.',b:'When I hear about a good place to rent, I tell my family and friends first.'},
+ {id:'K14',ax:'cultural',pole:1,a:'A language should change freely with the way people speak today.',b:'A language should be kept close to the way it has long been spoken.'},
+ {id:'S11',ax:'social',pole:-1,a:'When my friend argues with someone I don’t know, I stand by my friend.',b:'When my friend argues with someone I don’t know, I treat both of them the same.'},
+ {id:'K13',ax:'cultural',pole:-1,a:'To learn a skill with your hands, you should first do it exactly the way it has long been done.',b:'To learn a skill with your hands, you should first try your own way and see what works.'},
+ {id:'C4',ax:'civic',t:'tell the person or office responsible about a problem that affects other people too, so they could fix it?'},
+ {id:'K8',ax:'cultural',pole:1,a:'Parents should choose a name they simply love, even if it is new.',b:'Parents should choose a name that has been used for generations.'}
+];
+const PAIR = ['Strongly A','Lean A','Lean B','Strongly B'];
+const PAIRV = [1,.33,-.33,-1];           // value toward statement A
+const CIV = ['Never','Once','A few times','Often'];
+const CIVV = [-1,-.33,.33,1];
+
+// Plain-words results by score band: strong -, lean -, middle, lean +, strong +
+const WORDS = {
+ social:{name:'Who counts',lo:'Family and friends come first',hi:'A stranger counts as much as a friend',t:[
+  'Your people come first. You feel a strong duty to family and friends, and you look after them before anyone else.',
+  'You lean toward your own people. Family and friends usually come first for you, though strangers matter too.',
+  'You hold both. You care about your own people and about strangers, and it depends on the situation.',
+  'You lean toward treating everyone the same. A stranger’s needs count nearly as much as a friend’s.',
+  'Everyone counts the same for you. You try to give a stranger the same weight as someone close to you.']},
+ cultural:{name:'What you trust',lo:'What has worked for generations',hi:'What makes sense to us now',t:[
+  'You trust what has worked for generations. Old ways carry meaning for you, and you change them only with good reason.',
+  'You lean toward tradition. You keep many old ways, while staying open to some new ones.',
+  'You mix old and new. You keep what still works and change what no longer fits.',
+  'You lean toward what makes sense now. You keep some traditions, but you like to decide for yourself.',
+  'You trust what makes sense to us now. You prefer to think things through and choose your own way.']},
+ civic:{name:'How you engage',lo:'Quiet',hi:'Active',t:[
+  'You mostly keep your views to yourself. You seldom talk them over with people who disagree, or act on them with others.',
+  'You engage now and then. Sometimes you talk things over with people who see them differently, or act with others.',
+  'You engage some of the time: a few talks with people who disagree, a few things done together with others.',
+  'You engage quite often. You talk your views over with people who see things differently, and act on them with others.',
+  'You engage a lot. You often talk your views over with people who see things differently, and act on them with others.']}
+};
+
+// ---------- State ----------
+const app = document.getElementById('app');
+const introHTML = app.innerHTML;
+const sid = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const src = (new URLSearchParams(location.search).get('src') || '').slice(0,40);
+const S = {i:0, ans:{}, started:0, country:'', age:'', feels:'', feedback:'', status:'started'};
+if(!ENDPOINT) document.getElementById('demo').classList.add('on');
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const val = q => { const k = S.ans[q.id]; if(k===undefined) return null; return q.ax==='civic' ? CIVV[k] : PAIRV[k]*q.pole; };
+const score = ax => { const v = Q.filter(q=>q.ax===ax).map(val).filter(x=>x!==null); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : 0; };
+const band = s => s<=-.5?0 : s<-.15?1 : s<=.15?2 : s<.5?3 : 4;
+const r2 = x => Math.round(x*100)/100;
+
+function send(){
+  if(!ENDPOINT) return;
+  const items = {};
+  Q.forEach(q => { const v = val(q); items[q.id] = v===null ? '' : r2(v); });
+  const body = {session_id:sid, status:S.status, last_q:Object.keys(S.ans).length, src, version:VERSION,
+    device: matchMedia('(max-width:700px)').matches ? 'mobile' : 'desktop',
+    duration_sec: Math.round((Date.now()-S.started)/1000), items,
+    social:r2(score('social')), cultural:r2(score('cultural')), civic:r2(score('civic')),
+    country:S.country, age:S.age, feels_like_me:S.feels, feedback:S.feedback};
+  try{ fetch(ENDPOINT,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).catch(()=>{}); }catch(e){}
+}
+
+// ---------- Screens ----------
+function question(){
+  const q = Q[S.i], k = S.ans[q.id], n = S.i+1;
+  const prog = `<div class="prog"><button class="back" id="back" type="button">← Back</button><div class="bar" aria-hidden="true"><i style="width:${(S.i)/Q.length*100}%"></i></div><span class="count">${n} of ${Q.length}</span></div>`;
+  let body;
+  if(q.ax==='civic'){
+    body = `<p class="ask">In the past year, how often did you…</p><p class="civ">${esc(q.t)}</p>
+      <div class="scale" role="group" aria-label="Your answer">${CIV.map((l,j)=>`<button type="button" data-k="${j}" class="${k===j?'on':''}">${l}</button>`).join('')}</div>`;
+  } else {
+    body = `<p class="ask">Which comes closer to your view, even if neither is exactly right?</p>
+      <div class="pair"><div class="st${k<2?' hi':''}"><b>A</b>${esc(q.a)}</div><div class="st${k>1?' hi':''}"><b>B</b>${esc(q.b)}</div></div>
+      <div class="scale" role="group" aria-label="Your answer">${PAIR.map((l,j)=>`<button type="button" data-k="${j}" class="${k===j?'on':''}">${l}</button>`).join('')}</div>`;
+  }
+  app.innerHTML = prog + `<section class="qwrap">${body}</section>`;
+  document.getElementById('back').onclick = () => { if(S.i===0){ app.innerHTML = introHTML; bindIntro(); } else { S.i--; question(); } };
+  app.querySelectorAll('.scale button').forEach(b => b.onclick = () => {
+    S.ans[q.id] = +b.dataset.k;
+    app.querySelectorAll('.scale button').forEach(x => x.classList.toggle('on', x===b));
+    send();
+    setTimeout(() => { if(S.i < Q.length-1){ S.i++; question(); } else optional(); }, 220);
+  });
+  app.querySelector('.scale button.on, .scale button')?.focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+
+function optional(){
+  const ages = ['18–24','25–34','35–44','45–54','55–64','65 or over','Prefer not to say'];
+  app.innerHTML = `<div class="prog"><button class="back" id="back" type="button">← Back</button><div class="bar" aria-hidden="true"><i style="width:100%"></i></div><span class="count">Done</span></div>
+  <section class="opt qwrap"><h2>Two optional questions, then your bubble</h2>
+    <label for="country">Which country do you live in?<input id="country" autocomplete="country-name" maxlength="60" value="${esc(S.country)}"></label>
+    <label for="age">Your age range<select id="age"><option value="">Choose…</option>${ages.map(a=>`<option${S.age===a?' selected':''}>${a}</option>`).join('')}</select></label>
+    <div class="row"><button class="go" id="see" type="button">See my bubble</button><button class="link" id="skip" type="button">Skip</button></div>
+  </section>`;
+  document.getElementById('back').onclick = () => { S.i = Q.length-1; question(); };
+  const done = keep => { if(keep){ S.country = document.getElementById('country').value.trim(); S.age = document.getElementById('age').value; } S.status='completed'; send(); result(); };
+  document.getElementById('see').onclick = () => done(true);
+  document.getElementById('skip').onclick = () => done(false);
+  window.scrollTo(0,0);
+}
+
+// Bubble: social sets size, cultural sets hue (amber = tradition, violet = now), civic sets colour strength
+function bubbleSVG(so, cu, ci){
+  const r = 70 + (so+1)/2*70;
+  const t = (cu+1)/2;
+  const hue = (38 - t*150 + 360) % 360;        // amber 38 -> rose 323 -> violet 248
+  const sat = 30 + (ci+1)/2*60;
+  const col = `hsl(${hue} ${sat}% 56%)`, deep = `hsl(${hue} ${sat}% 40%)`, pale = `hsl(${hue} ${sat}% 88%)`;
+  return `<svg viewBox="0 0 320 320" role="img" aria-label="Your bubble">
+   <defs><radialGradient id="g" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="${pale}"/><stop offset=".55" stop-color="${col}"/><stop offset="1" stop-color="${deep}"/></radialGradient></defs>
+   <circle cx="160" cy="160" r="140" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-dasharray="3 6"/>
+   <circle cx="160" cy="160" r="70" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-dasharray="3 6"/>
+   <circle cx="160" cy="160" r="${r.toFixed(1)}" fill="url(#g)"/>
+   <ellipse cx="${(160-r*.38).toFixed(1)}" cy="${(160-r*.42).toFixed(1)}" rx="${(r*.22).toFixed(1)}" ry="${(r*.13).toFixed(1)}" transform="rotate(-35 ${(160-r*.38).toFixed(1)} ${(160-r*.42).toFixed(1)})" fill="#fff" fill-opacity=".55"/>
+   <circle cx="160" cy="160" r="${r.toFixed(1)}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+  </svg>`;
+}
+
+function axisHTML(ax, s){
+  const w = WORDS[ax];
+  const grad = ax==='cultural' ? 'linear-gradient(90deg,hsl(38 80% 52%),hsl(358 72% 56%),hsl(323 70% 56%),hsl(285 70% 58%),hsl(248 72% 62%))' : ax==='civic' ? 'linear-gradient(90deg,var(--line),var(--acc))' : 'linear-gradient(90deg,var(--line),var(--ink))';
+  return `<div class="ax"><h2>${w.name}</h2>
+   <div class="track" style="background:${grad}" aria-hidden="true"><i style="left:${(s+1)/2*100}%"></i></div>
+   <div class="ends"><span>${w.lo}</span><span>${w.hi}</span></div>
+   <p>${w.t[band(s)]}</p></div>`;
+}
+
+function result(){
+  const so = score('social'), cu = score('cultural'), ci = score('civic');
+  app.innerHTML = `<section class="res qwrap">
+   <h1>This is your bubble</h1>
+   <div class="stage">
+     <div>${bubbleSVG(so,cu,ci)}<p class="key">Size: who counts. Colour: amber for tradition, through rose, to violet for what makes sense now. Strength of colour: how much you engage.</p></div>
+     <div class="axes">${axisHTML('social',so)}${axisHTML('cultural',cu)}${axisHTML('civic',ci)}</div>
+   </div>
+   <div class="ask2" id="fb">
+     <h2>Does this feel like you?</h2>
+     <div class="chips" role="group" aria-label="Does this feel like you?">${['Yes','Partly','No'].map(x=>`<button type="button" data-v="${x}">${x}</button>`).join('')}</div>
+     <label for="fbt">Was any question confusing or unfair? Tell us which one and why.<textarea id="fbt" maxlength="1500"></textarea></label>
+     <div class="row"><button class="go" id="sendfb" type="button">Send</button></div>
+   </div>
+  </section>`;
+  app.querySelectorAll('.chips button').forEach(b => b.onclick = () => {
+    S.feels = b.dataset.v;
+    app.querySelectorAll('.chips button').forEach(x => x.classList.toggle('on', x===b));
+  });
+  document.getElementById('sendfb').onclick = () => {
+    S.feedback = document.getElementById('fbt').value.trim();
+    send();
+    document.getElementById('fb').innerHTML = '<p class="thanks">Thank you. This helps us make the questions fairer.</p>';
+  };
+  window.scrollTo(0,0);
+}
+
+function bindIntro(){
+  document.getElementById('start').onclick = () => { if(!S.started){ S.started = Date.now(); send(); } S.i = 0; question(); };
+}
+bindIntro();
+}
+</script>
+</body>
+</html>
