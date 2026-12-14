@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc */
 /**
  * BUBBLES pilot: receives quiz answers and writes them to this Google Sheet.
  * One row per person (session). The row is updated as they answer, so people
@@ -99,6 +100,6 @@ function keySheet_(ss) {
 function setup() { sheet_(); }
 
 function num_(v) { const n = Number(v); return isFinite(n) ? n : ''; }
-// Text is stored as plain text: a leading = + - @ would otherwise run as a formula
-function txt_(v, max) { let s = String(v == null ? '' : v).slice(0, max); if (/^[=+\-@]/.test(s)) s = "'" + s; return s; }
+// Text is stored as plain text: a leading = + - @ (or tab / line break) would otherwise run as a formula
+function txt_(v, max) { let s = String(v == null ? '' : v).slice(0, max); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return s; }
 function out(s) { return ContentService.createTextOutput(s); }
